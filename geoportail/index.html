@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Géoportail — Villa Sugiez</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="brand"><span class="dot"></span>Géoportail <b>Villa Sugiez</b></div>
+  <div class="hdr-right">
+    <span id="coords">E — · N —</span>
+    <span id="alti">Z —</span>
+    <button id="btn3d" class="btn ghost">Vue 3D</button>
+  </div>
+</header>
+
+<aside id="panel">
+  <section>
+    <h2>Fond de plan</h2>
+    <label class="radio"><input type="radio" name="fond" value="carte" checked> Carte nationale (swisstopo)</label>
+    <label class="radio"><input type="radio" name="fond" value="swissimage"> SWISSIMAGE (swisstopo)</label>
+    <label class="radio"><input type="radio" name="fond" value="aucun"> Aucun</label>
+    <label class="check"><input type="checkbox" id="cadastre"> Mensuration officielle</label>
+  </section>
+
+  <section>
+    <h2>Mes données</h2>
+    <div class="layer">
+      <label class="check"><input type="checkbox" id="lyrOrtho" checked> Orthophoto drone <small>0.6 cm</small></label>
+      <input type="range" id="opOrtho" min="0" max="100" value="100">
+    </div>
+    <div class="layer">
+      <label class="check"><input type="checkbox" id="lyrMns"> MNS ombré (LiDAR) <small>5 cm</small></label>
+      <input type="range" id="opMns" min="0" max="100" value="80">
+      <div class="legend"><span id="legLo"></span><i></i><span id="legHi"></span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Coupe</h2>
+    <p class="hint" id="cutHint">Clique sur la carte pour placer les sommets de l'axe, double-clic pour terminer.</p>
+    <div class="row">
+      <button id="btnCut" class="btn">Tracer une coupe</button>
+      <button id="btnClear" class="btn ghost" disabled>Effacer</button>
+    </div>
+    <label class="field">Largeur du couloir
+      <span><input type="number" id="width" value="0.20" min="0.02" max="5" step="0.05"> m</span>
+    </label>
+    <div id="cutInfo" class="info"></div>
+  </section>
+
+  <section class="foot">
+    <p>Orthophoto et nuage de points : levé drone · LV95 (EPSG:2056) · altitudes LN02.</p>
+    <p>Fonds : © <a href="https://www.swisstopo.admin.ch" target="_blank" rel="noopener">swisstopo</a></p>
+  </section>
+</aside>
+
+<main>
+  <div id="map"></div>
+  <div id="profile" class="hidden">
+    <div class="prof-bar">
+      <strong>Profil en travers</strong>
+      <span id="profStats"></span>
+      <div class="prof-tools">
+        <select id="colorMode" title="Couleur des points">
+          <option value="rgb">Couleurs réelles</option>
+          <option value="z">Altitude</option>
+          <option value="off">Écart à l'axe</option>
+        </select>
+        <select id="scaleMode" title="Échelle verticale">
+          <option value="1">Échelle 1:1</option>
+          <option value="2">Surhaussement ×2</option>
+          <option value="5">Surhaussement ×5</option>
+          <option value="fit">Ajusté</option>
+        </select>
+        <select id="envMode" title="Ligne de profil">
+          <option value="max">Ligne : dessus (max)</option>
+          <option value="min">Ligne : dessous (min)</option>
+          <option value="none">Sans ligne</option>
+        </select>
+        <span class="sep"></span>
+        <button class="btn small" data-exp="csv">CSV</button>
+        <button class="btn small" data-exp="png">PNG</button>
+        <button class="btn small" data-exp="svg">SVG</button>
+        <button class="btn small" data-exp="dxf2d">DXF 2D</button>
+        <button class="btn small" data-exp="dxf3d">DXF 3D</button>
+        <button class="btn small ghost" id="profClose" title="Fermer">✕</button>
+      </div>
+    </div>
+    <div class="prof-canvas"><canvas id="profCanvas"></canvas><div id="profCursor"></div></div>
+  </div>
+</main>
+
+<div id="viewer3d" class="hidden">
+  <div class="v3d-bar">
+    <strong>Nuage de points 3D</strong> <span id="v3dInfo"></span>
+    <label>Taille <input type="range" id="ptSize" min="1" max="12" value="4"></label>
+    <button class="btn small ghost" id="v3dClose">✕ Fermer</button>
+  </div>
+  <div id="v3dCanvas"></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/proj4js/2.11.0/proj4.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/proj4leaflet/1.0.2/proj4leaflet.min.js"></script>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+<script src="app.js"></script>
+<script type="module" src="viewer3d.js"></script>
+</body>
+</html>
